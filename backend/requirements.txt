@@ -4,6 +4,7 @@ python-multipart
 pandas>=2.0
 numpy
 openpyxl
+xlsxwriter
 python-calamine
 xlrd>=2.0.1
 pyarrow
