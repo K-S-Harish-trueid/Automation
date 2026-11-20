@@ -173,6 +173,10 @@ def _write_flat_xlsx(df: pd.DataFrame, out_path) -> None:
     SMART_IDENTIFIER is dropped here -- it's an internal reference used only
     to help Naresh match ID documents, not part of the delivered dataset."""
     out_df = df.drop(columns=["SMART_IDENTIFIER"], errors="ignore")
+    # names in capitals in the handover file only
+    for col in stage_merge.NAME_COLS:  # first, middle, last
+        if col in out_df.columns:
+            out_df[col] = out_df[col].map(lambda v: v.upper() if isinstance(v, str) else v)
     _write_single_sheet_xlsx(out_df, out_path, "Final Output")
 
 
