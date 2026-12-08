@@ -1,0 +1,11 @@
+# Core: enough to run the API, the dashboard and the tests (no AI models needed)
+fastapi
+uvicorn
+pillow
+numpy
+opencv-python-headless
+psutil
+python-multipart
+# tests
+pytest
+httpx

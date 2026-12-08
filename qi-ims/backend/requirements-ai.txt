@@ -1,0 +1,9 @@
+# AI services on the laptop (Intel Arc GPU + NPU). Install only where the models are set up; see docs/MODEL-SETUP.md.
+# The Nuqta OCR worker uses its own environment in runtime/nuqta-xpu (torch-XPU), not this list.
+torch              # CPU build is enough in the main environment (Grounding DINO on CPU)
+transformers
+huggingface_hub
+openvino           # SigLIP2 vision encoder on the NPU
+openvino-genai     # Qwen3-VL on the GPU
+faster-whisper     # voice entry
+joblib             # optional saved freshness classifier (QI_FRESHNESS_HEAD)
