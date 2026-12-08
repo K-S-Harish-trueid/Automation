@@ -63,5 +63,7 @@ def flush(grn_no: str | None = None) -> list[dict]:
         with tx() as c:
             c.execute("UPDATE rms_outbox SET status=?, attempts=attempts+1, response=?, updated=? WHERE id=?",
                       (status, dumps(res), now(), item["id"]))
-        results.append({"grn_no": item["grn_no"], "status": status, **res})
+        # res carries the HTTP code as "status"; keep it as http_status so "sent"/"failed" is not overwritten
+        results.append({"grn_no": item["grn_no"], **{("http_status" if k == "status" else k): v for k, v in res.items()},
+                        "status": status})
     return results

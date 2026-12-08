@@ -78,7 +78,7 @@ COLUMN_WORDS = {
     "price": ["السعر", "القيمة", "المبلغ", "الاجمالي", "المجموع", "price", "amount", "total"],
 }
 TOTAL_WORDS = r"(?:المجموع\s*الكلي|الإجمالي|الاجمالي|المجموع|الصافي|المطلوب|grand\s*total|total)"
-REF_WORDS = r"(?:رقم\s*الفاتورة|رقم\s*الوصل|رقم\s*الفاتوره|فاتورة\s*رقم|invoice\s*(?:no\.?|number|#)?|receipt\s*(?:no\.?|#)?)"
+REF_WORDS = r"(?:رقم\s*الفاتورة|رقم\s*الوصل|رقم\s*الفاتوره|فاتورة\s*رقم|وصل\s*رقم|invoice\s*(?:no\.?|number|#)?|receipt\s*(?:no\.?|#)?)"
 
 
 def normalise_ar(text: str) -> str:
@@ -176,8 +176,12 @@ def _lines_from_table(rows: list[list[str]]) -> list[dict]:
 
 def _header_from_text(text: str) -> dict:
     flat = BIDI.sub("", text).translate(DIGITS)
-    plain = [re.sub(r"<[^>]+>|[#*|]", " ", l).strip() for l in flat.splitlines()]
-    plain = [re.sub(r"\s+", " ", l) for l in plain if l.strip(" -:")]
+    # one HTML table row per line: a whole <table> on one line otherwise reads "Total" in the column header
+    # as the document total and takes the next number in the table (cloud review, 8 Dec 2026)
+    flat = re.sub(r"</tr\s*>|<br\s*/?>", "\n", flat, flags=re.I)
+    raw = [l for l in flat.splitlines() if l.strip(" -:")]
+    plain = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>|[#*|]", " ", l).strip()) for l in raw]
+    outside_tables = [p for l, p in zip(raw, plain) if "|" not in l and "<t" not in l.lower()]
     header = {"supplier": None, "reference": None, "date": None, "currency": None, "subtotal": None, "tax": None, "total": None}
     for line in plain:
         if not header["reference"] and (m := re.search(REF_WORDS + r"\s*[:#.]?\s*([A-Za-z]*-?\d[\w-]*)", line, re.I)):
@@ -192,7 +196,7 @@ def _header_from_text(text: str) -> dict:
                 header["total"] = value
         if not header["currency"] and re.search(r"\bIQD\b|د\.?\s*ع|دينار", line):
             header["currency"] = "IQD"
-    for line in plain[:4]:  # supplier: first line that is a name, not a label or number
+    for line in outside_tables[:4]:  # supplier: first line that is a name, not a label, number or table row
         if re.search(r"[A-Za-z؀-ۿ]{3}", line) and not re.search(REF_WORDS + "|" + TOTAL_WORDS + r"|التاريخ|date|وصل|فاتورة|receipt|invoice", line, re.I):
             header["supplier"] = line.strip(" -:")
             break
