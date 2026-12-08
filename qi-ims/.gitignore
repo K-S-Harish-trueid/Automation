@@ -1,0 +1,9 @@
+﻿# never commit: models/runtime, local data, secrets, build output
+runtime/
+data/
+.env
+node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.venv*/

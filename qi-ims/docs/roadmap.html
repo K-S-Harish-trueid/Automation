@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qi build roadmap</title>
+<meta name="claude:search" content="Build roadmap for the Inventory Management System powered by Qi, an AI vendor supply validation dashboard. Shows each build stage with its status, the target time for the first live dashboard, and what has been measured so far. A clean white and green progress tracker, like a project status board.">
+<style>
+/* VOICE: calm project status note, factual, no hype
+   IDEA: a delivery checklist on a receiving clipboard, ticked line by line
+   PICTURE: the stage track itself, large, with done / in progress / next states
+   COLOUR and TYPE: white, ink, one Qi green, amber for in progress; Inter
+   LAYOUT: title + ETA card, then the track, then measured results and open questions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1512);--ink:light-dark(#14201a,#e6efe9);--mute:light-dark(#5c6b63,#9fb0a6);--line:light-dark(#e3ebe6,#24322b);--g:light-dark(#17683b,#4fbf7f);--gs:light-dark(#e8f3ec,#16281e);--am:light-dark(#a3620f,#e7a94b);--ams:light-dark(#fbf1e2,#2a2114)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 14px}
+p{margin:0 0 10px}.mute{color:var(--mute)}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:end}
+.eta{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--gs)}
+.eta b{display:block;font-size:30px;color:var(--g);line-height:1.1;margin:4px 0}
+.track{list-style:none;margin:24px 0 0;padding:0;border-left:3px solid var(--line)}
+.track li{position:relative;padding:12px 0 18px 26px}
+.track li::before{content:"";position:absolute;left:-10px;top:16px;width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
+.track li.done::before{background:var(--g);border-color:var(--g)}
+.track li.now::before{background:var(--am);border-color:var(--am)}
+.track h3{margin:0;font-size:17px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--mute);white-space:nowrap}
+.done .tag{background:var(--gs);color:var(--g)}.now .tag{background:var(--ams);color:var(--am)}
+.track p{color:var(--mute);margin:4px 0 0;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px}
+.card ul{margin:6px 0 0;padding-left:18px}
+@media(max-width:700px){.top{grid-template-columns:1fr}}
+</style></head><body>
+<div class="band">
+  <div class="top">
+    <div>
+      <p class="mute">Inventory Management System powered by Qi · solution 6</p>
+      <h1>Build roadmap: first live dashboard in about 2 hours</h1>
+      <p class="mute">Building on this laptop first (Intel Arc GPU + NPU, OpenVINO). Login is off for now. Storage is temporary SQLite; accepted goods go to the existing RMS through an API connector (a local stub until the RMS API is available). Updated 8 December 2026.</p>
+    </div>
+    <div class="eta"><span class="mute">Live dashboard on this laptop</span><b>Stage 5 · ~2 h</b><span class="mute">Address: http://127.0.0.1:8800 once it is running. Screenshots will follow.</span></div>
+  </div>
+  <ol class="track">
+    <li class="done"><h3>1. Inspect what exists <span class="tag">Done</span></h3><p>Old MVP, product video, benchmarks and models reviewed. Nuqta GPU environment moved to a permanent folder. Grounding DINO tiny downloaded. Whisper small.en found on disk.</p></li>
+    <li class="done"><h3>2. AI layer <span class="tag">Done, calibrating</span></h3><p>Model manager (lazy load, idle unload, one GPU job at a time, bounded queue, measured timings). Nuqta OCR service, image checks, Grounding DINO, SigLIP2, Qwen3-VL and Whisper services.</p></li>
+    <li class="done"><h3>3. Backend API <span class="tag">Done</span></h3><p>Vendors, products, deliveries, photos, receipts, lines, receipt comparison rules, Goods Received Note and the RMS connector. Cloud review fixed one bug: with no models installed, "Analyse photo" used to add a fake whole-photo "Unidentified item"; it now answers "not available" and changes nothing.</p></li>
+    <li class="now"><h3>4. Dashboard (React + TypeScript) <span class="tag">In progress (cloud session)</span></h3><p>White and green, desktop, tablet and phone. Overview, New delivery, Receive without receipt, Receive with receipt, comparison and Goods Received Note first.</p></li>
+    <li><h3>5. Live on this laptop <span class="tag">~2 h target</span></h3><p>Run, test with the video crates and real crate photos, send screenshots.</p></li>
+    <li><h3>6. Quality pipeline calibration <span class="tag">After</span></h3><p>Statuses: Good, Damaged, Rotten, Mixed quality, Uncertain, Image insufficient. Tuned on real crate photos, never on clean dataset images alone.</p></li>
+    <li><h3>7. Voice entry <span class="tag">After</span></h3><p>Whisper shows what it heard and the proposed change; nothing applies without a tap; voice can never approve a whole delivery.</p></li>
+    <li><h3>8. Remaining pages <span class="tag">After</span></h3><p>Inventory received via Qi, history, vendors, catalogue, rejected goods, reports, AI model settings, audit log.</p></li>
+    <li><h3>9. Benchmarks and tests <span class="tag">After</span></h3><p>Measured results only: OCR, detection, identification, quality, voice, latency, RAM and accelerator memory.</p></li>
+    <li><h3>10. Hand-over <span class="tag">After</span></h3><p>Windows one-click start, model setup, configuration example, architecture, test report, EC2/AWS deployment plan.</p></li>
+  </ol>
+</div>
+<div class="band">
+  <div class="grid">
+    <div class="card"><h2>First measured results</h2><ul>
+      <li>Video crate frame: Grounding DINO found all 6 crates.</li>
+      <li>SigLIP2 named all 6 correctly (95–100% share).</li>
+      <li>Detection 8.8 s on CPU; identification 1.0 s on NPU.</li>
+      <li>Quality thresholds still too strict: fresh produce flagged. Calibration in stage 6.</li></ul>
+      <p class="mute" style="margin-top:8px">The video frame is AI-generated imagery, so it is labelled as illustrative.</p></div>
+    <div class="card"><h2>Waiting on you</h2><ul>
+      <li>EC2 server is not reachable on port 22 (stopped, or the firewall allows a different IP).</li>
+      <li>May I re-fit and save the SigLIP2 freshness classifier? It was never saved earlier.</li>
+      <li>RMS API details, when available.</li></ul></div>
+  </div>
+</div>
+</body></html>
