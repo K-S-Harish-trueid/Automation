@@ -100,10 +100,11 @@ export function errorText(e: unknown): string {
 }
 
 export function uuid(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
-  // older browsers on plain http (randomUUID needs a secure context)
+  const c: Crypto = globalThis.crypto
+  // randomUUID exists only in secure contexts (https or 127.0.0.1); a tablet on plain http over the LAN has not got it
+  if (typeof c.randomUUID === 'function') return c.randomUUID()
   const b = new Uint8Array(16)
-  crypto.getRandomValues(b)
+  c.getRandomValues(b)
   b[6] = (b[6] & 0x0f) | 0x40
   b[8] = (b[8] & 0x3f) | 0x80
   const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('')

@@ -47,7 +47,10 @@ def words_to_numbers(text: str) -> str:
             if j < len(tokens) and tokens[j] in ONES and ONES[tokens[j]] < 10 and tokens[j] not in ("a", "an", "oh", "do"):
                 value += ONES[tokens[j]]
                 j += 1
-        elif t in ONES and not (t in ("a", "an", "do") and not (i + 1 < len(tokens) and tokens[i + 1] in ("half", "quarter"))):
+        elif t in ONES and not (t in ("a", "an", "do") and not (i + 1 < len(tokens) and (
+                tokens[i + 1] in ("half", "quarter") or tokens[i + 1] in UNITS))):
+            # "a", "an" and "do" (Hindi two) are numbers only before "half"/"quarter" or a unit ("do kilo", "a kilo"),
+            # so the English words "a" and "do" elsewhere stay words
             value = ONES[t]
             j = i + 1
         elif re.fullmatch(r"\d+(?:[.,]\d+)?", t):
@@ -114,7 +117,8 @@ def match_product(text: str, candidates: list[dict]) -> tuple[dict | None, float
 def parse(text: str, candidates: list[dict]) -> dict:
     """Return {"normalised": str, "proposals": [...], "refused": [...], "unclear": [...]}. Nothing is applied."""
     norm = words_to_numbers(text)
-    parts = [p.strip() for p in re.split(r"[.;,]|\band\b(?!\s+a\s+half)", norm) if p.strip()]
+    # split on full stops, commas, semicolons and "and", but never inside a decimal such as "15.5"
+    parts = [p.strip() for p in re.split(r"[;,]|(?<!\d)\.|\.(?!\d)|\band\b(?!\s+a\s+half)", norm) if p.strip()]
     proposals, refused, unclear = [], [], []
     for part in parts:
         num = re.search(r"(\d+(?:\.\d+)?)\s*([a-z]+)?", part)

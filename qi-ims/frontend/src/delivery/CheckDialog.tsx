@@ -56,7 +56,7 @@ export default function CheckDialog({
   const dup = region.possible_duplicate_of
   return (
     <Modal title={`Check it: photo ${photoNo(d, photo.id)}, #${region.n}`} onClose={onClose} wide>
-      <div className="check">
+      <div className="checkdlg">
         <div className="check-img">
           <Crop photo={photo} box={region.box} inset={q?.tiles?.length ? CROP_INSET : 0} maxWidth={520}>
             {(q?.suspicious || []).map((t, i) => (
